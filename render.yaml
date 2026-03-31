@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: horror-survival
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production

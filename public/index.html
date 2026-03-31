@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HORROR SURVIVAL</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- LOBBY SCREEN -->
+  <div id="lobby" class="screen active">
+    <div class="lobby-bg">
+      <div class="fog-layer"></div>
+      <div class="vignette"></div>
+    </div>
+    <div class="lobby-center">
+      <div class="title-block">
+        <div class="title-eye">&#9682;</div>
+        <h1 class="main-title">HORROR<span class="title-accent">SURVIVAL</span></h1>
+        <div class="title-sub">COOPERATIVE AI HORROR</div>
+        <div class="title-tagline">The AI is watching. Always.</div>
+      </div>
+
+      <div id="mainMenu" class="card">
+        <div class="card-header">ENTER THE GAME</div>
+        <div class="field">
+          <label for="playerName">YOUR NAME</label>
+          <input type="text" id="playerName" placeholder="Type your name..." maxlength="16" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+        <div class="btn-row">
+          <button id="btnCreate" class="btn btn-primary">CREATE ROOM</button>
+        </div>
+        <div class="separator"><span>or join existing</span></div>
+        <div class="field">
+          <label for="roomCode">ROOM CODE</label>
+          <input type="text" id="roomCode" placeholder="6-letter code" maxlength="6" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="btn-row">
+          <button id="btnJoin" class="btn btn-secondary">JOIN ROOM</button>
+        </div>
+      </div>
+
+      <div id="roomPanel" class="card" style="display:none">
+        <div class="card-header">
+          <span>ROOM</span>
+          <span id="displayCode" class="code-display"></span>
+          <button id="btnCopy" class="btn-icon" title="Copy code">&#128203;</button>
+        </div>
+        <div id="playerList" class="player-list"></div>
+        <div id="errorMsg2" class="error-msg"></div>
+        <div class="btn-row dual">
+          <button id="btnReady" class="btn btn-primary">READY UP</button>
+          <button id="btnStart" class="btn btn-danger" style="display:none">START</button>
+        </div>
+        <div class="voice-bar">
+          <div class="voice-label" id="voiceStatus">Click READY to enable voice</div>
+          <div class="voice-track"><div id="voiceLevel" class="voice-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <span>WASD Move</span><span>Mouse Look</span><span>Click Attack</span><span>E Pickup</span><span>T Chat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading" class="screen">
+    <div class="load-center">
+      <div class="load-icon">&#9682;</div>
+      <h2 id="loadLevelName" class="load-title">THE FACILITY</h2>
+      <p id="loadLevelSub" class="load-sub">Something is wrong here.</p>
+      <div class="load-bar"><div id="loadProgress" class="load-fill"></div></div>
+      <p id="aiLoadMessage" class="load-ai"></p>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game" class="screen">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-top-left">
+        <div class="hud-hp">
+          <div class="hud-bar-track"><div id="healthFill" class="hud-bar-fill hp"></div></div>
+          <span id="healthText" class="hud-bar-text">100</span>
+        </div>
+        <div class="hud-sta">
+          <div class="hud-bar-track small"><div id="staminaFill" class="hud-bar-fill sta"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div class="hud-level">LEVEL <span id="levelNum">1</span></div>
+        <div id="enemyCount" class="hud-enemies"></div>
+      </div>
+
+      <div class="hud-top-right">
+        <canvas id="minimapCanvas" width="140" height="140"></canvas>
+      </div>
+
+      <div id="crosshair"></div>
+
+      <div class="hud-bottom-center">
+        <div id="inventory" class="hud-inv"></div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div id="voiceIndicator" class="hud-voice">
+          <span id="voiceIcon" class="voice-dot"></span>
+          <div class="voice-mini-track"><div id="gameVoiceLevel" class="voice-mini-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="chatBox" class="hud-chat">
+        <div id="chatMessages" class="chat-log"></div>
+        <input type="text" id="chatInput" class="chat-field" placeholder="Press T to chat..." style="display:none">
+      </div>
+    </div>
+
+    <!-- Overlays -->
+    <div id="horrorOverlay" class="overlay-horror"></div>
+    <div id="glitchOverlay" class="overlay-glitch"></div>
+    <div id="damageOverlay" class="overlay-damage"></div>
+    <div id="bossDialogue" class="boss-text" style="display:none"></div>
+    <div id="deathScreen" class="overlay-death" style="display:none">
+      <div class="death-inner">
+        <h2>YOU DIED</h2>
+        <p>Spectating teammates...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE -->
+  <div id="levelComplete" class="screen">
+    <div class="result-center">
+      <h2 class="result-title good">LEVEL COMPLETE</h2>
+      <div id="levelStats" class="result-stats"></div>
+      <p id="aiWarning" class="result-ai"></p>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameOver" class="screen">
+    <div class="result-center">
+      <h2 id="gameOverTitle" class="result-title"></h2>
+      <div id="gameOverStats" class="result-stats"></div>
+      <div id="aiAnalysis" class="ai-report"></div>
+      <button id="btnReturnLobby" class="btn btn-primary">RETURN TO LOBBY</button>
+    </div>
+  </div>
+
+  <!-- FAKE CRASH -->
+  <div id="fakeCrash" class="screen overlay-crash" style="display:none">
+    <div class="bsod">
+      <h2>:( An error occurred</h2>
+      <p>FATAL_EXCEPTION_ERROR 0x000000AI</p>
+      <p>The AI has taken control. Restarting...</p>
+      <div class="bsod-bar"><div class="bsod-fill"></div></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/horrorEffects.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
